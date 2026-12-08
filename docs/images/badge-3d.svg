@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="124" height="22" viewBox="0 0 124 22" role="img" aria-label="3D: ohne OpenGL">
+<title>3D: ohne OpenGL</title>
+<clipPath id="r"><rect width="124" height="22" rx="4"/></clipPath>
+<g clip-path="url(#r)">
+<rect width="33" height="22" fill="#1B2530"/>
+<rect x="33" width="91" height="22" fill="#8B0024"/>
+</g>
+<g font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,Helvetica,Arial,sans-serif" font-size="11" text-anchor="middle">
+<text x="16.5" y="15" fill="#CFE9F2" textLength="15" lengthAdjust="spacingAndGlyphs">3D</text>
+<text x="78.5" y="15" fill="#FFFFFF" font-weight="600" textLength="73" lengthAdjust="spacingAndGlyphs">ohne OpenGL</text>
+</g>
+</svg>
