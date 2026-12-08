@@ -28,6 +28,7 @@ public final class RayPhongViewport extends JPanel {
     private volatile boolean running = true;
     private volatile RayPhongRenderer.Result lastResult;
     private java.util.function.Consumer<RayPhongRenderer.Result> onRendered;
+    private java.util.function.Consumer<Throwable> onRenderError;
 
     // Vom EDT erzeugte, unveraenderliche Momentaufnahme, die der Render-Thread
     // abholt ("neuester Zustand gewinnt"). Guarded by this.
@@ -37,6 +38,15 @@ public final class RayPhongViewport extends JPanel {
 
     public void setOnRendered(java.util.function.Consumer<RayPhongRenderer.Result> callback) {
         this.onRendered = callback;
+    }
+
+    /**
+     * Wird auf dem EDT aufgerufen, wenn ein Renderdurchlauf mit einer Exception abbricht
+     * (statt {@link #setOnRendered onRendered}). Das zuletzt gelungene Bild bleibt stehen,
+     * der Render-Thread läuft weiter — der nächste {@link #markDirty()} rendert wieder.
+     */
+    public void setOnRenderError(java.util.function.Consumer<Throwable> callback) {
+        this.onRenderError = callback;
     }
 
     public RayPhongRenderer.Result getLastResult() {
@@ -144,6 +154,7 @@ public final class RayPhongViewport extends JPanel {
     }
 
     private void renderLoop() {
+        String lastLoggedError = null;   // nur vom Render-Thread gelesen/geschrieben
         while (running) {
             RayPhongSnapshot snap;
             synchronized (this) {
@@ -165,7 +176,30 @@ public final class RayPhongViewport extends JPanel {
                 continue;
             }
 
-            final RayPhongRenderer.Result result = RayPhongRenderer.render(snap);
+            final RayPhongRenderer.Result result;
+            try {
+                result = RayPhongRenderer.render(snap);
+            } catch (RuntimeException | OutOfMemoryError ex) {
+                // Der Thread muss weiterleben: stirbt er hier, weckt markDirty() niemanden mehr
+                // und das Bild friert bis zum Neustart ein. OutOfMemoryError gehört dazu, weil
+                // die Puffergrößen eines Durchlaufs (Fenster, Shadow-Maps, Kaskaden) vom Anwender
+                // abhängen und ein kleinerer Wert im nächsten Durchlauf wieder gelingt.
+                String text = ex.toString();
+                if (!text.equals(lastLoggedError)) {
+                    // Auto-Rotate stößt alle 16 ms einen Durchlauf an — denselben Fehler nicht
+                    // jedes Mal erneut mit Stacktrace protokollieren.
+                    lastLoggedError = text;
+                    System.err.println("RayPhong: Renderdurchlauf fehlgeschlagen: " + text);
+                    ex.printStackTrace();
+                }
+                SwingUtilities.invokeLater(() -> {
+                    if (onRenderError != null) {
+                        onRenderError.accept(ex);
+                    }
+                });
+                continue;
+            }
+            lastLoggedError = null;
 
             SwingUtilities.invokeLater(() -> {
                 frontBuffer = result.image;
