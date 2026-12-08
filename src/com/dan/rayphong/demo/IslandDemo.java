@@ -1,0 +1,88 @@
+package com.dan.rayphong.demo;
+
+import com.dan.rayphong.Vec3;
+import com.dan.rayphong.editor.RayPhongScene;
+import com.dan.rayphong.editor.RayPhongViewport;
+import com.dan.fframe.FFrame;
+import com.dan.ficons.FIconType;
+
+import javax.swing.SwingUtilities;
+import java.awt.Color;
+import java.awt.Dimension;
+
+/**
+ * IslandDemo — zeigt die aus Blender exportierte Insel-OBJ-Datei
+ * im interaktiven RayPhong-Viewer mit Maus-Orbit und Zoom.
+ *
+ * <ul>
+ *   <li>Linke Maustaste + Ziehen → Kamera drehen</li>
+ *   <li>Mausrad → Zoom rein/raus</li>
+ *   <li>Automatische Rotation (deaktivierbar über {@code scene.autoRotate = false})</li>
+ * </ul>
+ *
+ * Die OBJ-Datei liegt unter {@code blender/island.obj} (relativ zum Projektverzeichnis).
+ */
+public final class IslandDemo {
+
+    // Pfad zur exportierten Blender-OBJ (relativ zum Arbeitsverzeichnis beim Start aus NetBeans)
+    private static final String OBJ_PATH = "blender/island.obj";
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(IslandDemo::show);
+    }
+
+    private static void show() {
+
+        // ── Szene aufbauen ────────────────────────────────────────────────
+        RayPhongScene scene = new RayPhongScene();
+        scene.objects.clear();
+
+        // Insel-Terrain
+        RayPhongScene.ObjectSlot island = new RayPhongScene.ObjectSlot(
+                RayPhongScene.MeshKind.OBJ,
+                new Vec3(0f, -2f, 0f),          // etwas nach unten, damit Insel mittig sitzt
+                new Color(0x3D, 0x8C, 0x40)     // Basis-Grün (Phong-Fallback ohne Textur)
+        );
+        island.objPath    = OBJ_PATH;
+        island.ambientK   = 0.25f;
+        island.diffuseK   = 0.70f;
+        island.specularK  = 0.15f;              // Sand/Gras glänzen kaum
+        island.shininess  = 12f;
+        scene.objects.add(island);
+
+        // ── Licht: warme Nachmittagssonne + schwaches Füll-Licht ─────────
+        scene.light1.color     = new Color(0xFF, 0xEB, 0xC8);  // warmes Sonnenlicht
+        scene.light1.intensity = 4.5f;
+        scene.light1.position  = new Vec3(8f, 12f, 6f);
+        scene.light1.shadowEnabled = true;
+
+        scene.light2.color     = new Color(0xA0, 0xC8, 0xFF);  // kühles Himmelslicht
+        scene.light2.intensity = 1.2f;
+        scene.light2.position  = new Vec3(-5f, 6f, -4f);
+        scene.light2.shadowEnabled = false;
+
+        // ── Ambient & Kamera ──────────────────────────────────────────────
+        scene.ambientColor     = new Color(0x1A, 0x2A, 0x3A);
+        scene.ambientIntensity = 0.3f;
+
+        scene.cameraYaw      = 0.6f;
+        scene.cameraPitch    = 0.32f;
+        scene.cameraDistance = 22f;             // weiter weg — Insel ist groß
+
+        scene.autoRotate     = true;
+        scene.shadowResolution = 1024;
+
+        // ── Fenster ───────────────────────────────────────────────────────
+        FFrame frame = new FFrame("Island Demo — RayPhong");
+        frame.setPreferredFrameSize(new Dimension(1100, 720));
+        frame.setComponentPaneColor(new Color(0x0D, 0x14, 0x1E));
+        frame.setLogoType(FIconType.CAT);
+
+        RayPhongViewport viewport = new RayPhongViewport(scene);
+        frame.getComponentPane().add(viewport, java.awt.BorderLayout.CENTER);
+
+        frame.pack();
+        frame.setLocationRelativeTo(null);
+        frame.setVisible(true);
+    }
+}
