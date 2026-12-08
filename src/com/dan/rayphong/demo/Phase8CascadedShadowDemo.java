@@ -4,12 +4,10 @@ import com.dan.rayphong.*;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
-import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import javax.imageio.ImageIO;
 
 /**
  * Headless-Verifikation für Phase 8 (Cascaded Shadow Maps). Eine Reihe von Würfeln in
@@ -107,7 +105,7 @@ public final class Phase8CascadedShadowDemo {
             Rasterizer.render(cubeMesh, cubeModels.get(i), view, projection, image, zBuffer, shader);
         }
 
-        write(image, outFile);
+        DemoOutput.writePng(image, outFile);
     }
 
     private static BufferedImage newCanvas() {
@@ -119,13 +117,5 @@ public final class Phase8CascadedShadowDemo {
             }
         }
         return image;
-    }
-
-    private static void write(BufferedImage image, String fileName) throws IOException {
-        File outDir = new File("/home/claude/rayphong/out_render");
-        outDir.mkdirs();
-        File outFile = new File(outDir, fileName);
-        ImageIO.write(image, "png", outFile);
-        System.out.println("Geschrieben: " + outFile.getAbsolutePath());
     }
 }

@@ -1,0 +1,30 @@
+# pyramid.obj - vierseitige Pyramide fuer den RayPhong-Renderer
+#
+# MIT Normalen (vn): je Flaeche eine eigene Normale, dadurch scharfe Kanten.
+# 5 Vertices, 5 Normalen, 5 Flaechen (6 Dreiecke). Y zeigt nach oben,
+# Grundflaeche bei y = -1.6, Spitze bei y = 1.0.
+
+o pyramid
+
+v -1.3000 -1.6000 1.3000
+v 1.3000 -1.6000 1.3000
+v 1.3000 -1.6000 -1.3000
+v -1.3000 -1.6000 -1.3000
+v 0.0000 1.0000 0.0000
+
+vn 0.0000 0.4472 0.8944
+vn 0.8944 0.4472 0.0000
+vn 0.0000 0.4472 -0.8944
+vn -0.8944 0.4472 0.0000
+vn 0.0000 -1.0000 0.0000
+
+# vorne (+Z)
+f 1//1 2//1 5//1
+# rechts (+X)
+f 2//2 3//2 5//2
+# hinten (-Z)
+f 3//3 4//3 5//3
+# links (-X)
+f 4//4 1//4 5//4
+# Boden (-Y)
+f 4//5 3//5 2//5 1//5

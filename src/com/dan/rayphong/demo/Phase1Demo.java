@@ -4,9 +4,7 @@ import com.dan.rayphong.*;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
-import java.io.File;
 import java.io.IOException;
-import javax.imageio.ImageIO;
 
 /**
  * Kein DFrame, kein setVisible — reines Headless-Rendering für die Pixel-Verifikation
@@ -46,11 +44,7 @@ public final class Phase1Demo {
 
         Rasterizer.render(mesh, model, view, projection, image, zBuffer, shader);
 
-        File outDir = new File("/home/claude/rayphong/out");
-        outDir.mkdirs();
-        File outFile = new File(outDir, fileName);
-        ImageIO.write(image, "png", outFile);
-        System.out.println("Geschrieben: " + outFile.getAbsolutePath()
-                + " (" + mesh.triangleCount() + " Dreiecke)");
+        DemoOutput.writePng(image, fileName);
+        System.out.println(fileName + ": " + mesh.triangleCount() + " Dreiecke");
     }
 }

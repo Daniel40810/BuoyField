@@ -4,11 +4,9 @@ import com.dan.rayphong.*;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
-import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
-import javax.imageio.ImageIO;
 
 /**
  * Headless-Verifikation für Phase 2 (Phong-Beleuchtung). Zwei Szenen:
@@ -49,7 +47,7 @@ public final class Phase2Demo {
                 new Color(0x30, 0x30, 0x38), 0.25f);
 
         Rasterizer.render(sphere, model, view, projection, image, zBuffer, shader);
-        write(image, "phase2_two_lights.png");
+        DemoOutput.writePng(image, "phase2_two_lights.png");
     }
 
     private static void renderMaterialComparison() throws IOException {
@@ -76,7 +74,7 @@ public final class Phase2Demo {
         renderAt(sphere, new Vec3(2.1f, 0, 0), view, projection, image, zBuffer,
                 new PhongShader(PhongMaterial.glossy(new Color(0x1E, 0x7A, 0xFF)), cameraPos, lights, ambient, 0.3f));
 
-        write(image, "phase2_material_comparison.png");
+        DemoOutput.writePng(image, "phase2_material_comparison.png");
     }
 
     private static void renderAt(Mesh mesh, Vec3 offset, Mat4 view, Mat4 projection,
@@ -98,13 +96,5 @@ public final class Phase2Demo {
             }
         }
         return image;
-    }
-
-    private static void write(BufferedImage image, String fileName) throws IOException {
-        File outDir = new File("/home/claude/rayphong/out");
-        outDir.mkdirs();
-        File outFile = new File(outDir, fileName);
-        ImageIO.write(image, "png", outFile);
-        System.out.println("Geschrieben: " + outFile.getAbsolutePath());
     }
 }

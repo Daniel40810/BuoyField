@@ -1,0 +1,61 @@
+# gem.obj - stilisierter Edelstein im Brillantschliff fuer den RayPhong-Renderer
+#
+# Bewusst OHNE Normalen (vn): der ObjLoader berechnet sie aus den Flaechen und
+# mittelt sie je Vertex. Tafel als Achteck (Polygon, wird als Faecher trianguliert).
+# 17 Vertices, 25 Flaechen (30 Dreiecke). Y zeigt nach oben, Spitze bei y = -1.4.
+
+o gem
+
+# Tafel (oberes Achteck)
+v 0.7500 0.8000 0.0000
+v 0.5303 0.8000 0.5303
+v 0.0000 0.8000 0.7500
+v -0.5303 0.8000 0.5303
+v -0.7500 0.8000 0.0000
+v -0.5303 0.8000 -0.5303
+v 0.0000 0.8000 -0.7500
+v 0.5303 0.8000 -0.5303
+
+# Ruendiste (breitester Ring, um 22.5 Grad versetzt)
+v 1.2010 0.3000 0.4975
+v 0.4975 0.3000 1.2010
+v -0.4975 0.3000 1.2010
+v -1.2010 0.3000 0.4975
+v -1.2010 0.3000 -0.4975
+v -0.4975 0.3000 -1.2010
+v 0.4975 0.3000 -1.2010
+v 1.2010 0.3000 -0.4975
+
+# Kalette (untere Spitze)
+v 0.0000 -1.4000 0.0000
+
+# Tafel
+f 8 7 6 5 4 3 2 1
+
+# Krone
+f 1 2 9
+f 9 2 10
+f 2 3 10
+f 10 3 11
+f 3 4 11
+f 11 4 12
+f 4 5 12
+f 12 5 13
+f 5 6 13
+f 13 6 14
+f 6 7 14
+f 14 7 15
+f 7 8 15
+f 15 8 16
+f 8 1 16
+f 16 1 9
+
+# Pavillon
+f 9 10 17
+f 10 11 17
+f 11 12 17
+f 12 13 17
+f 13 14 17
+f 14 15 17
+f 15 16 17
+f 16 9 17

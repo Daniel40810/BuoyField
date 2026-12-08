@@ -1,6 +1,7 @@
 package com.dan.rayphong.editor;
 
 import com.dan.rayphong.Vec3;
+import com.dan.rayphong.assets.RayPhongAssets;
 
 import java.awt.Color;
 import java.util.ArrayList;
@@ -19,7 +20,7 @@ public final class RayPhongScene {
 
     public static final class ObjectSlot {
         public MeshKind meshKind = MeshKind.SPHERE;
-        public String objPath;       // nur relevant wenn meshKind == OBJ
+        public String objPath;       // nur relevant wenn meshKind == OBJ; Dateipfad oder "classpath:…"
         public Vec3 position;
         public float rotationY;
         public Color baseColor;
@@ -133,11 +134,11 @@ public final class RayPhongScene {
         RayPhongScene s = new RayPhongScene();
         s.objects.clear();
         ObjectSlot gem = new ObjectSlot(MeshKind.OBJ, new Vec3(-1.3f, 1.4f, 0f), new Color(0x00, 0xB5, 0xAD));
-        gem.objPath = "/home/claude/rayphong/assets/gem.obj";
+        gem.objPath = RayPhongAssets.GEM_OBJ;
         gem.specularK = 0.85f;
         gem.shininess = 160f;
         ObjectSlot pyramid = new ObjectSlot(MeshKind.OBJ, new Vec3(1.3f, 1.6f, 0f), new Color(0xB8, 0xC4, 0xCE));
-        pyramid.objPath = "/home/claude/rayphong/assets/pyramid.obj";
+        pyramid.objPath = RayPhongAssets.PYRAMID_OBJ;
         pyramid.specularK = 0.2f;
         pyramid.shininess = 16f;
         s.objects.add(gem);
