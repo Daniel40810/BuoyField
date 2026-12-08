@@ -5,7 +5,6 @@ import com.dan.rayphong.texture.Texture;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
-import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
@@ -75,7 +74,7 @@ public final class Phase11MipmapDemo {
         };
 
         Rasterizer.render(ground, groundModel, view, projection, image, zBuffer, shader);
-        write(image, outFile);
+        DemoOutput.writePng(image, outFile);
         System.out.println(outFile + ": ohne Mip-Filter (Texture.sample direkt)");
     }
 
@@ -92,7 +91,7 @@ public final class Phase11MipmapDemo {
         PhongShader shader = new PhongShader(material, cameraPos, lights, new Color(0x30, 0x30, 0x38), 0.35f);
 
         Rasterizer.render(ground, groundModel, view, projection, image, zBuffer, shader);
-        write(image, outFile);
+        DemoOutput.writePng(image, outFile);
         System.out.println(outFile + ": mit trilinearem Mip-Filter (PhongShader/Texture.sampleWithDerivatives)");
     }
 
@@ -103,7 +102,7 @@ public final class Phase11MipmapDemo {
      */
     private static void compareDistantNoise() throws IOException {
         for (String name : new String[]{"phase11_no_mipmap.png", "phase11_with_mipmap.png"}) {
-            BufferedImage img = ImageIO.read(new File("/home/claude/rayphong/out_render/" + name));
+            BufferedImage img = ImageIO.read(DemoOutput.file(name));
             int w = img.getWidth();
             double sumAbsDiff = 0;
             int n = 0;
@@ -150,13 +149,5 @@ public final class Phase11MipmapDemo {
             }
         }
         return image;
-    }
-
-    private static void write(BufferedImage image, String fileName) throws IOException {
-        File outDir = new File("/home/claude/rayphong/out_render");
-        outDir.mkdirs();
-        File outFile = new File(outDir, fileName);
-        ImageIO.write(image, "png", outFile);
-        System.out.println("Geschrieben: " + outFile.getAbsolutePath());
     }
 }

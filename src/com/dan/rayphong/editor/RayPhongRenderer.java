@@ -6,8 +6,6 @@ import com.dan.rayphong.texture.TextureManager;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
-import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -250,7 +248,7 @@ public final class RayPhongRenderer {
             return cached;
         }
         try {
-            Mesh mesh = ObjLoader.load(new FileInputStream(new File(path)));
+            Mesh mesh = ObjLoader.load(path); // Dateipfad oder "classpath:…"
             OBJ_CACHE.put(path, mesh);
             return mesh;
         } catch (IOException ex) {

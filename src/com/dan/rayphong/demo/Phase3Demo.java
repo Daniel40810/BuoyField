@@ -4,12 +4,10 @@ import com.dan.rayphong.*;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
-import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import javax.imageio.ImageIO;
 
 /**
  * Headless-Verifikation für Phase 3 (Shadow Maps). Eine Kugel schwebt über einer Bodenebene;
@@ -66,7 +64,7 @@ public final class Phase3Demo {
         Rasterizer.render(planeMesh, planeModel, view, projection, image, zBuffer, groundShader);
         Rasterizer.render(sphereMesh, sphereModel, view, projection, image, zBuffer, sphereShader);
 
-        write(image, "phase3_shadow.png");
+        DemoOutput.writePng(image, "phase3_shadow.png");
 
         // --- Referenzbild ohne Schatten (gleiche Szene, shadowMaps=null) zum Vorher/Nachher-Vergleich ---
         BufferedImage imageNoShadow = newCanvas();
@@ -78,7 +76,7 @@ public final class Phase3Demo {
                 PhongMaterial.glossy(new Color(0x00, 0xB5, 0xAD)), cameraPos, lights, ambient, 0.35f);
         Rasterizer.render(planeMesh, planeModel, view, projection, imageNoShadow, zBuffer2, groundNoShadow);
         Rasterizer.render(sphereMesh, sphereModel, view, projection, imageNoShadow, zBuffer2, sphereNoShadow);
-        write(imageNoShadow, "phase3_no_shadow_reference.png");
+        DemoOutput.writePng(imageNoShadow, "phase3_no_shadow_reference.png");
 
         long t2 = System.currentTimeMillis();
         System.out.println("Color-Pass (beide Bilder): " + (t2 - t1) + " ms, gesamt: " + (t2 - t0) + " ms");
@@ -93,13 +91,5 @@ public final class Phase3Demo {
             }
         }
         return image;
-    }
-
-    private static void write(BufferedImage image, String fileName) throws IOException {
-        File outDir = new File("/home/claude/rayphong/out");
-        outDir.mkdirs();
-        File outFile = new File(outDir, fileName);
-        ImageIO.write(image, "png", outFile);
-        System.out.println("Geschrieben: " + outFile.getAbsolutePath());
     }
 }

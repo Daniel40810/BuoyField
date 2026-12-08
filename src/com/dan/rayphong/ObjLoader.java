@@ -1,6 +1,9 @@
 package com.dan.rayphong;
 
 import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -22,6 +25,12 @@ import java.util.List;
  */
 public final class ObjLoader {
 
+    /**
+     * Präfix für OBJ-Quellen aus dem Klassenpfad, z. B.
+     * {@code classpath:com/dan/rayphong/assets/gem.obj} — siehe {@link #load(String)}.
+     */
+    public static final String CLASSPATH_PREFIX = "classpath:";
+
     private ObjLoader() {
     }
 
@@ -29,6 +38,39 @@ public final class ObjLoader {
         public ObjParseException(String message) {
             super(message);
         }
+    }
+
+    /**
+     * Lädt ein OBJ von einem als Text angegebenen Ort. Mit dem Präfix {@value #CLASSPATH_PREFIX}
+     * ist es eine Ressource aus dem Klassenpfad (funktioniert auch aus dem JAR und unabhängig
+     * vom Arbeitsverzeichnis), ohne Präfix ein Dateipfad — relative Pfade beziehen sich wie
+     * üblich auf das Arbeitsverzeichnis.
+     *
+     * @throws FileNotFoundException wenn die Datei bzw. Ressource fehlt
+     */
+    public static Mesh load(String location) throws IOException {
+        return load(open(location)); // load(InputStream) schließt den Stream
+    }
+
+    private static InputStream open(String location) throws IOException {
+        if (!location.startsWith(CLASSPATH_PREFIX)) {
+            return new FileInputStream(location);
+        }
+        String resource = location.substring(CLASSPATH_PREFIX.length());
+        if (resource.startsWith("/")) {
+            resource = resource.substring(1);
+        }
+        InputStream in = ObjLoader.class.getResourceAsStream("/" + resource);
+        if (in != null) {
+            return in;
+        }
+        // Nach einem reinen javac-Lauf (ohne Ant/NetBeans) liegen Ressourcen nicht neben den
+        // Klassen. Beim Start aus dem Projektordner dann direkt aus dem Quellbaum lesen.
+        File inSourceTree = new File("src", resource);
+        if (inSourceTree.isFile()) {
+            return new FileInputStream(inSourceTree);
+        }
+        throw new FileNotFoundException("OBJ-Ressource nicht im Klassenpfad gefunden: " + resource);
     }
 
     public static Mesh load(InputStream in) throws IOException {
