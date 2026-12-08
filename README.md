@@ -476,6 +476,7 @@ BuoyField/
 │       ├── water/         Gerstner-Wellen, Glitzern, Unterwasser
 │       ├── sky/           Atmosphäre, Sternenfeld
 │       ├── texture/       Texturen und Mipmaps
+│       ├── assets/        Beispiel-OBJ (Edelstein, Pyramide)
 │       ├── editor/        RayPhong-Editor
 │       └── demo/          Verifikations-Demos der Renderer-Phasen
 ├── lib/                   JDBC-Treiber und weitere JARs
@@ -491,12 +492,21 @@ BuoyField/
 - **Datenbank** – `fdal` und der Paletten-Editor brauchen zur Laufzeit eine
   Oracle-Datenbank; der Treiber liegt als `lib/ojdbc11.jar` bei. Für
   `FBuoyField` und die Demo ist er nicht nötig.
-- **RayPhong-Demos** – `IslandDemo` erwartet `blender/island.obj`, das nicht im
-  Repository liegt; das Editor-Preset „Edelstein“ verwendet fest eingetragene
-  absolute Pfade. Ist eine OBJ-Datei nicht ladbar, rendert der Viewport an ihrer
-  Stelle eine Ersatzkugel und meldet die Ursache (im Editor in der Statuszeile,
-  sonst auf `System.err`). Die `Phase…Demo`-Klassen verwenden ebenfalls feste
-  absolute Pfade und laufen deshalb nicht ohne Anpassung.
+- **RayPhong-Demos** – Die `Phase…Demo`-Klassen rendern ohne Fenster und
+  schreiben ihre PNGs nach `build/rayphong-out/` relativ zum Arbeitsverzeichnis;
+  `-Drayphong.out=<Ordner>` wählt ein anderes Ziel:
+
+  ```bash
+  java -Djava.awt.headless=true -cp build/classes com.dan.rayphong.demo.Phase1Demo
+  ```
+
+  `Phase5Demo` und das Editor-Preset „Edelstein“ laden `gem.obj` und
+  `pyramid.obj` aus `src/com/dan/rayphong/assets/` über den Klassenpfad – das
+  funktioniert aus NetBeans, aus dem JAR und nach einem reinen `javac`-Lauf im
+  Projektordner. `IslandDemo` braucht weiterhin den Blender-Export
+  `blender/island.obj`, der nicht im Repository liegt. Fehlt die Datei, endet
+  die Demo mit einem Hinweis; ein anderer Ablageort lässt sich als Argument
+  übergeben.
 - **NetBeans-Palette** – Die Komponenten bringen `BeanInfo`-Klassen mit gemalten
   Palette-Icons mit und lassen sich aus dem gebauten JAR in die Palette
   aufnehmen.

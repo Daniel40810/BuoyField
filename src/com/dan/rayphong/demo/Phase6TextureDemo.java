@@ -5,11 +5,9 @@ import com.dan.rayphong.texture.Texture;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
-import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
-import javax.imageio.ImageIO;
 
 /**
  * Headless-Verifikation für Phase 6 (Texture-Support). Erzeugt zwei prozedurale Texturen
@@ -52,7 +50,7 @@ public final class Phase6TextureDemo {
                 new Color(0x30, 0x30, 0x38), 0.3f);
 
         Rasterizer.render(sphere, model, view, projection, image, zBuffer, shader);
-        write(image, "phase6_textured_sphere.png");
+        DemoOutput.writePng(image, "phase6_textured_sphere.png");
         System.out.println("phase6_textured_sphere.png: Karo-Diffuse + radiale Specular-Maske auf UV-Kugel");
     }
 
@@ -75,7 +73,7 @@ public final class Phase6TextureDemo {
                 new Color(0x20, 0x22, 0x2C), 0.3f);
 
         Rasterizer.render(cube, model, view, projection, image, zBuffer, shader);
-        write(image, "phase6_textured_cube.png");
+        DemoOutput.writePng(image, "phase6_textured_cube.png");
         System.out.println("phase6_textured_cube.png: Karo-Diffuse auf allen 6 Würfelseiten (Box-UV-Mapping)");
     }
 
@@ -129,13 +127,5 @@ public final class Phase6TextureDemo {
             }
         }
         return image;
-    }
-
-    private static void write(BufferedImage image, String fileName) throws IOException {
-        File outDir = new File("/home/claude/rayphong/out_render");
-        outDir.mkdirs();
-        File outFile = new File(outDir, fileName);
-        ImageIO.write(image, "png", outFile);
-        System.out.println("Geschrieben: " + outFile.getAbsolutePath());
     }
 }

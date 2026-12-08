@@ -6,8 +6,6 @@ import com.dan.rayphong.texture.TextureManager;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
-import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -272,48 +270,12 @@ public final class RayPhongRenderer {
         if (cached != null) {
             return cached;
         }
-        String failure = OBJ_FAILURES.get(path);
-        if (failure == null) {
-            File file = new File(path);
-            String reason;
-            if (!file.isFile()) {
-                reason = "Datei nicht gefunden";
-            } else {
-                try {
-                    Mesh mesh = ObjLoader.load(new FileInputStream(file));
-                    OBJ_CACHE.put(path, mesh);
-                    return mesh;
-                } catch (IOException | RuntimeException ex) {
-                    // RuntimeException: ObjLoader.ObjParseException, aber auch Index-Fehler bei
-                    // Faces, die auf nicht vorhandene Vertices/Normalen/UVs verweisen.
-                    reason = ex.getMessage() != null ? ex.getMessage() : ex.getClass().getSimpleName();
-                }
-            }
-            failure = "OBJ nicht ladbar: " + file.getName() + " (" + reason + ")";
-            OBJ_FAILURES.put(path, failure);
-            System.err.println("OBJ konnte nicht geladen werden: " + path + " (" + reason
-                    + ") - es wird eine Ersatzkugel gerendert");
-        }
-        if (!warnings.contains(failure)) {
-            warnings.add(failure);
-        }
-        return fallbackMesh();
-    }
-
-    private static Mesh fallbackMesh() {
-        return MeshFactory.sphere(1.3f, 28, 40);
-    }
-
-    /**
-     * Verwirft alles, was zu diesem OBJ-Pfad gemerkt ist (geladenes Mesh ebenso wie ein
-     * Ladefehler), sodass der nächste Renderdurchlauf die Datei neu von der Platte liest.
-     * Gedacht für das ausdrückliche (Neu-)Laden durch den Anwender; darf von jedem Thread
-     * aufgerufen werden.
-     */
-    public static void invalidateObj(String path) {
-        if (path != null) {
-            OBJ_CACHE.remove(path);
-            OBJ_FAILURES.remove(path);
+        try {
+            Mesh mesh = ObjLoader.load(path); // Dateipfad oder "classpath:…"
+            OBJ_CACHE.put(path, mesh);
+            return mesh;
+        } catch (IOException ex) {
+            throw new RuntimeException("OBJ konnte nicht geladen werden: " + path, ex);
         }
     }
 }

@@ -1,15 +1,13 @@
 package com.dan.rayphong.demo;
 
 import com.dan.rayphong.*;
+import com.dan.rayphong.assets.RayPhongAssets;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
-import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
-import javax.imageio.ImageIO;
 
 /**
  * Headless-Verifikation für Phase 5: Torus-Primitiv, OBJ-Loader (mit und ohne Normalen)
@@ -22,14 +20,14 @@ public final class Phase5Demo {
     private static final int HEIGHT = 480;
 
     public static void main(String[] args) throws IOException {
-        renderStandaloneObj("/home/claude/rayphong/assets/gem.obj", "phase5_gem_no_normals.png", Color.WHITE);
-        renderStandaloneObj("/home/claude/rayphong/assets/pyramid.obj", "phase5_pyramid_with_normals.png", Color.WHITE);
+        renderStandaloneObj(RayPhongAssets.GEM_OBJ, "phase5_gem_no_normals.png", Color.WHITE);
+        renderStandaloneObj(RayPhongAssets.PYRAMID_OBJ, "phase5_pyramid_with_normals.png", Color.WHITE);
         renderTorus();
         renderMultiObjectScene();
     }
 
     private static void renderStandaloneObj(String path, String outFile, Color albedo) throws IOException {
-        Mesh mesh = ObjLoader.load(new FileInputStream(new File(path)));
+        Mesh mesh = ObjLoader.load(path);
 
         BufferedImage image = newCanvas();
         float[] zBuffer = new float[WIDTH * HEIGHT];
@@ -43,7 +41,7 @@ public final class Phase5Demo {
         Rasterizer.FragmentShader shader = new DirectionalLambertShader(albedo, lightDir, Color.WHITE, 0.15f);
         Rasterizer.render(mesh, model, view, projection, image, zBuffer, shader);
 
-        write(image, outFile);
+        DemoOutput.writePng(image, outFile);
         System.out.println(outFile + ": " + mesh.positions.length + " Vertices, "
                 + mesh.triangleCount() + " Dreiecke (geladen aus " + path + ")");
     }
@@ -64,7 +62,7 @@ public final class Phase5Demo {
                 cameraPos, Arrays.asList(light), new Color(0x30, 0x30, 0x38), 0.3f);
 
         Rasterizer.render(torus, model, view, projection, image, zBuffer, shader);
-        write(image, "phase5_torus.png");
+        DemoOutput.writePng(image, "phase5_torus.png");
         System.out.println("phase5_torus.png: " + torus.triangleCount() + " Dreiecke");
     }
 
@@ -123,7 +121,7 @@ public final class Phase5Demo {
         Rasterizer.render(cubeMesh, cubeModel, view, projection, image, zBuffer, cubeShader);
         Rasterizer.render(torusMesh, torusModel, view, projection, image, zBuffer, torusShader);
 
-        write(image, "phase5_multi_object_scene.png");
+        DemoOutput.writePng(image, "phase5_multi_object_scene.png");
         System.out.println("phase5_multi_object_scene.png: 3 Objekte + Boden, gemeinsame ShadowMap ("
                 + (sphereMesh.triangleCount() + cubeMesh.triangleCount() + torusMesh.triangleCount())
                 + " Schatten-Dreiecke)");
@@ -138,13 +136,5 @@ public final class Phase5Demo {
             }
         }
         return image;
-    }
-
-    private static void write(BufferedImage image, String fileName) throws IOException {
-        File outDir = new File("/home/claude/rayphong/out");
-        outDir.mkdirs();
-        File outFile = new File(outDir, fileName);
-        ImageIO.write(image, "png", outFile);
-        System.out.println("Geschrieben: " + outFile.getAbsolutePath());
     }
 }

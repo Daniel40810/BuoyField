@@ -5,11 +5,9 @@ import com.dan.rayphong.texture.Texture;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
-import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
-import javax.imageio.ImageIO;
 
 /**
  * Headless-Verifikation für Phase 7 (Tangent-Space Normal Mapping). Erzeugt eine prozedurale
@@ -55,7 +53,7 @@ public final class Phase7NormalMapDemo {
         Rasterizer.render(sphere, modelRight, view, projection, image, zBuffer,
                 new PhongShader(bumpMat, cameraPos, lights, ambient, 0.35f));
 
-        write(image, "phase7_sphere_normalmap_comparison.png");
+        DemoOutput.writePng(image, "phase7_sphere_normalmap_comparison.png");
         System.out.println("phase7_sphere_normalmap_comparison.png: links glatt, rechts mit Noppen-Normal-Map");
     }
 
@@ -80,7 +78,7 @@ public final class Phase7NormalMapDemo {
         Rasterizer.render(plane, model, view, projection, image, zBuffer,
                 new PhongShader(bumpMat, cameraPos, lights, ambient, 0.3f));
 
-        write(image, "phase7_plane_normalmap.png");
+        DemoOutput.writePng(image, "phase7_plane_normalmap.png");
         System.out.println("phase7_plane_normalmap.png: flache Ebene mit Noppen-Normal-Map, flacher Blickwinkel");
     }
 
@@ -130,13 +128,5 @@ public final class Phase7NormalMapDemo {
             }
         }
         return image;
-    }
-
-    private static void write(BufferedImage image, String fileName) throws IOException {
-        File outDir = new File("/home/claude/rayphong/out_render");
-        outDir.mkdirs();
-        File outFile = new File(outDir, fileName);
-        ImageIO.write(image, "png", outFile);
-        System.out.println("Geschrieben: " + outFile.getAbsolutePath());
     }
 }

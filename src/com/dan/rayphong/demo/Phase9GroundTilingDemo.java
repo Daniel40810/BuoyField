@@ -5,11 +5,9 @@ import com.dan.rayphong.texture.Texture;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
-import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
-import javax.imageio.ImageIO;
 
 /**
  * Headless-Verifikation für UV-Tiling der Bodenebene. Eine große Karo-Textur wird einmal
@@ -50,7 +48,7 @@ public final class Phase9GroundTilingDemo {
         PhongShader shader = new PhongShader(material, cameraPos, lights, ambient, 0.4f);
 
         Rasterizer.render(groundMesh, model, view, projection, image, zBuffer, shader);
-        write(image, outFile);
+        DemoOutput.writePng(image, outFile);
         System.out.println(outFile + " geschrieben.");
     }
 
@@ -81,13 +79,5 @@ public final class Phase9GroundTilingDemo {
             }
         }
         return image;
-    }
-
-    private static void write(BufferedImage image, String fileName) throws IOException {
-        File outDir = new File("/home/claude/rayphong/out_render");
-        outDir.mkdirs();
-        File outFile = new File(outDir, fileName);
-        ImageIO.write(image, "png", outFile);
-        System.out.println("Geschrieben: " + outFile.getAbsolutePath());
     }
 }

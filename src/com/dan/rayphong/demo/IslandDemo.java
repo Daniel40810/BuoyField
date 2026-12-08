@@ -9,6 +9,7 @@ import com.dan.ficons.FIconType;
 import javax.swing.SwingUtilities;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.io.File;
 
 /**
  * IslandDemo — zeigt die aus Blender exportierte Insel-OBJ-Datei
@@ -20,18 +21,31 @@ import java.awt.Dimension;
  *   <li>Automatische Rotation (deaktivierbar über {@code scene.autoRotate = false})</li>
  * </ul>
  *
- * Die OBJ-Datei liegt unter {@code blender/island.obj} (relativ zum Projektverzeichnis).
+ * Die OBJ-Datei wird unter {@code blender/island.obj} (relativ zum Arbeitsverzeichnis, beim
+ * Start aus NetBeans also zum Projektverzeichnis) erwartet. Sie gehört nicht zum Repository;
+ * ein anderer Ablageort lässt sich als erstes Programmargument übergeben. Fehlt die Datei,
+ * endet die Demo mit einem Hinweis, ohne ein Fenster zu öffnen.
  */
 public final class IslandDemo {
 
-    // Pfad zur exportierten Blender-OBJ (relativ zum Arbeitsverzeichnis beim Start aus NetBeans)
+    // Standard-Pfad zur exportierten Blender-OBJ (relativ zum Arbeitsverzeichnis beim Start aus NetBeans)
     private static final String OBJ_PATH = "blender/island.obj";
 
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(IslandDemo::show);
+        final String objPath = args.length > 0 ? args[0] : OBJ_PATH;
+        File objFile = new File(objPath);
+        if (!objFile.isFile()) {
+            System.err.println("IslandDemo: OBJ-Datei nicht gefunden: " + objFile.getAbsolutePath());
+            System.err.println("Der Blender-Export der Insel liegt nicht im Repository. Die Datei als "
+                    + OBJ_PATH + " ins Arbeitsverzeichnis legen");
+            System.err.println("oder ihren Pfad als Argument übergeben:");
+            System.err.println("  java -cp build/classes com.dan.rayphong.demo.IslandDemo <pfad/zur/island.obj>");
+            System.exit(1);
+        }
+        SwingUtilities.invokeLater(() -> show(objPath));
     }
 
-    private static void show() {
+    private static void show(String objPath) {
 
         // ── Szene aufbauen ────────────────────────────────────────────────
         RayPhongScene scene = new RayPhongScene();
@@ -43,7 +57,7 @@ public final class IslandDemo {
                 new Vec3(0f, -2f, 0f),          // etwas nach unten, damit Insel mittig sitzt
                 new Color(0x3D, 0x8C, 0x40)     // Basis-Grün (Phong-Fallback ohne Textur)
         );
-        island.objPath    = OBJ_PATH;
+        island.objPath    = objPath;
         island.ambientK   = 0.25f;
         island.diffuseK   = 0.70f;
         island.specularK  = 0.15f;              // Sand/Gras glänzen kaum

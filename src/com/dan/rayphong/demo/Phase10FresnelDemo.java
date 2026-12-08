@@ -4,11 +4,9 @@ import com.dan.rayphong.*;
 
 import java.awt.Color;
 import java.awt.image.BufferedImage;
-import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
-import javax.imageio.ImageIO;
 
 /**
  * Headless-Verifikation für Phase 10 (Environment-Reflexion + Fresnel). Zwei Szenen:
@@ -54,7 +52,7 @@ public final class Phase10FresnelDemo {
             Rasterizer.render(sphere, model, view, projection, image, zBuffer, shader);
         }
 
-        write(image, "phase10_reflectivity_comparison.png");
+        DemoOutput.writePng(image, "phase10_reflectivity_comparison.png");
         System.out.println("phase10_reflectivity_comparison.png: reflectivity = 0 / 0.3 / 0.6 / 1.0 (links -> rechts)");
     }
 
@@ -79,7 +77,7 @@ public final class Phase10FresnelDemo {
         PhongShader shader = new PhongShader(material, cameraPos, lights, ambient, 0.25f);
         Rasterizer.render(sphere, Mat4.identity(), view, projection, image, zBuffer, shader);
 
-        write(image, "phase10_fresnel_rim.png");
+        DemoOutput.writePng(image, "phase10_fresnel_rim.png");
         System.out.println("phase10_fresnel_rim.png: F0=0.04, Zentrum dunkel/Eigenfarbe, Rand hell/Himmel-Reflexion");
     }
 
@@ -96,13 +94,5 @@ public final class Phase10FresnelDemo {
             }
         }
         return image;
-    }
-
-    private static void write(BufferedImage image, String fileName) throws IOException {
-        File outDir = new File("/home/claude/rayphong/out_render");
-        outDir.mkdirs();
-        File outFile = new File(outDir, fileName);
-        ImageIO.write(image, "png", outFile);
-        System.out.println("Geschrieben: " + outFile.getAbsolutePath());
     }
 }
