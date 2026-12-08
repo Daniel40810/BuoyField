@@ -10,9 +10,10 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Übersetzt eine {@link RayPhongSnapshot} in ein gerendertes Bild. Rendert seit Phase 6
@@ -32,17 +33,31 @@ public final class RayPhongRenderer {
         public final BufferedImage image;
         public final long renderMillis;
         public final int triangleCount;
+        /**
+         * Meldungen zu Teilen der Szene, die nur ersatzweise dargestellt werden konnten
+         * (z. B. Ersatzkugel für eine nicht ladbare OBJ-Datei). Nie {@code null}, im Normalfall leer.
+         */
+        public final List<String> warnings;
 
         public Result(BufferedImage image, long renderMillis, int triangleCount) {
+            this(image, renderMillis, triangleCount, Collections.<String>emptyList());
+        }
+
+        public Result(BufferedImage image, long renderMillis, int triangleCount, List<String> warnings) {
             this.image = image;
             this.renderMillis = renderMillis;
             this.triangleCount = triangleCount;
+            this.warnings = Collections.unmodifiableList(new ArrayList<String>(warnings));
         }
     }
 
     // Einfacher Cache geladener OBJ-Meshes, damit ein Auto-Rotate-Timer nicht bei jedem Frame
-    // dieselbe Datei neu parst.
-    private static final Map<String, Mesh> OBJ_CACHE = new HashMap<String, Mesh>();
+    // dieselbe Datei neu parst. Nebenläufig, weil invalidateObj() vom EDT aus aufgerufen wird.
+    private static final Map<String, Mesh> OBJ_CACHE = new ConcurrentHashMap<String, Mesh>();
+
+    // Pfade, deren Laden fehlgeschlagen ist (Pfad -> Meldung für Result.warnings). Ohne diesen
+    // Merker würde Auto-Rotate eine fehlende/defekte Datei alle 16 ms erneut von der Platte lesen.
+    private static final Map<String, String> OBJ_FAILURES = new ConcurrentHashMap<String, String>();
 
     // Analog: TextureManager cached bereits intern nach Dateipfad (siehe TextureManager.loadFromFile),
     // eine einzige Instanz über alle Frames/Objekte hinweg reicht daher aus.
@@ -60,9 +75,10 @@ public final class RayPhongRenderer {
         List<Mesh> meshes = new ArrayList<Mesh>();
         List<Mat4> models = new ArrayList<Mat4>();
         int triangleCount = 0;
+        List<String> warnings = new ArrayList<String>();
 
         for (RayPhongSnapshot.Obj obj : snap.objects) {
-            Mesh mesh = buildMesh(obj);
+            Mesh mesh = buildMesh(obj, warnings);
             Mat4 model = Mat4.translation(obj.position.x, obj.position.y, obj.position.z)
                     .multiply(Mat4.rotationY(snap.modelRotationY + obj.rotationY));
             meshes.add(mesh);
@@ -136,7 +152,7 @@ public final class RayPhongRenderer {
         }
 
         long t1 = System.currentTimeMillis();
-        return new Result(image, t1 - t0, triangleCount);
+        return new Result(image, t1 - t0, triangleCount, warnings);
     }
 
     /**
@@ -227,34 +243,77 @@ public final class RayPhongRenderer {
                 light.shadowCascades, resolution);
     }
 
-    private static Mesh buildMesh(RayPhongSnapshot.Obj slot) {
+    private static Mesh buildMesh(RayPhongSnapshot.Obj slot, List<String> warnings) {
         switch (slot.meshKind) {
             case CUBE:
                 return MeshFactory.cube(2.1f);
             case TORUS:
                 return MeshFactory.torus(1.1f, 0.42f, 28, 18);
             case OBJ:
-                return loadObjCached(slot.objPath);
+                return loadObjCached(slot.objPath, warnings);
             case SPHERE:
             default:
                 return MeshFactory.sphere(1.3f, 28, 40);
         }
     }
 
-    private static Mesh loadObjCached(String path) {
+    /**
+     * Liefert das Mesh zu einer OBJ-Datei. Ist die Datei nicht ladbar (fehlt, nicht lesbar,
+     * fehlerhafter Inhalt), wird wie bei {@code path == null} eine Ersatzkugel geliefert und
+     * die Ursache in {@code warnings} eingetragen — ein Renderdurchlauf soll daran nicht
+     * scheitern. Der Fehlschlag wird gemerkt und erst nach {@link #invalidateObj(String)}
+     * erneut versucht.
+     */
+    private static Mesh loadObjCached(String path, List<String> warnings) {
         if (path == null) {
-            return MeshFactory.sphere(1.3f, 28, 40); // Fallback, falls noch keine Datei gewählt wurde
+            return fallbackMesh(); // noch keine Datei gewählt
         }
         Mesh cached = OBJ_CACHE.get(path);
         if (cached != null) {
             return cached;
         }
-        try {
-            Mesh mesh = ObjLoader.load(new FileInputStream(new File(path)));
-            OBJ_CACHE.put(path, mesh);
-            return mesh;
-        } catch (IOException ex) {
-            throw new RuntimeException("OBJ konnte nicht geladen werden: " + path, ex);
+        String failure = OBJ_FAILURES.get(path);
+        if (failure == null) {
+            File file = new File(path);
+            String reason;
+            if (!file.isFile()) {
+                reason = "Datei nicht gefunden";
+            } else {
+                try {
+                    Mesh mesh = ObjLoader.load(new FileInputStream(file));
+                    OBJ_CACHE.put(path, mesh);
+                    return mesh;
+                } catch (IOException | RuntimeException ex) {
+                    // RuntimeException: ObjLoader.ObjParseException, aber auch Index-Fehler bei
+                    // Faces, die auf nicht vorhandene Vertices/Normalen/UVs verweisen.
+                    reason = ex.getMessage() != null ? ex.getMessage() : ex.getClass().getSimpleName();
+                }
+            }
+            failure = "OBJ nicht ladbar: " + file.getName() + " (" + reason + ")";
+            OBJ_FAILURES.put(path, failure);
+            System.err.println("OBJ konnte nicht geladen werden: " + path + " (" + reason
+                    + ") - es wird eine Ersatzkugel gerendert");
+        }
+        if (!warnings.contains(failure)) {
+            warnings.add(failure);
+        }
+        return fallbackMesh();
+    }
+
+    private static Mesh fallbackMesh() {
+        return MeshFactory.sphere(1.3f, 28, 40);
+    }
+
+    /**
+     * Verwirft alles, was zu diesem OBJ-Pfad gemerkt ist (geladenes Mesh ebenso wie ein
+     * Ladefehler), sodass der nächste Renderdurchlauf die Datei neu von der Platte liest.
+     * Gedacht für das ausdrückliche (Neu-)Laden durch den Anwender; darf von jedem Thread
+     * aufgerufen werden.
+     */
+    public static void invalidateObj(String path) {
+        if (path != null) {
+            OBJ_CACHE.remove(path);
+            OBJ_FAILURES.remove(path);
         }
     }
 }

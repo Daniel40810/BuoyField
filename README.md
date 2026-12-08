@@ -492,9 +492,11 @@ BuoyField/
   Oracle-Datenbank; der Treiber liegt als `lib/ojdbc11.jar` bei. Für
   `FBuoyField` und die Demo ist er nicht nötig.
 - **RayPhong-Demos** – `IslandDemo` erwartet `blender/island.obj`, das nicht im
-  Repository liegt. Die `Phase…Demo`-Klassen und das Editor-Preset „Edelstein“
-  verwenden fest eingetragene absolute Pfade und laufen deshalb nicht ohne
-  Anpassung.
+  Repository liegt; das Editor-Preset „Edelstein“ verwendet fest eingetragene
+  absolute Pfade. Ist eine OBJ-Datei nicht ladbar, rendert der Viewport an ihrer
+  Stelle eine Ersatzkugel und meldet die Ursache (im Editor in der Statuszeile,
+  sonst auf `System.err`). Die `Phase…Demo`-Klassen verwenden ebenfalls feste
+  absolute Pfade und laufen deshalb nicht ohne Anpassung.
 - **NetBeans-Palette** – Die Komponenten bringen `BeanInfo`-Klassen mit gemalten
   Palette-Icons mit und lassen sich aus dem gebauten JAR in die Palette
   aufnehmen.

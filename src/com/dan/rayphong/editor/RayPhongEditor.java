@@ -83,6 +83,7 @@ public final class RayPhongEditor {
 
         viewport = new RayPhongViewport(scene);
         viewport.setOnRendered(this::onRendered);
+        viewport.setOnRenderError(this::onRenderError);
         root.add(viewport, BorderLayout.CENTER);
 
         root.add(buildToolbar(), BorderLayout.NORTH);
@@ -103,9 +104,22 @@ public final class RayPhongEditor {
     }
 
     private void onRendered(RayPhongRenderer.Result r) {
-        statusLabel.setText(String.format(Locale.GERMANY,
+        String text = String.format(Locale.GERMANY,
                 "Render: %d ms  |  %d Dreiecke  |  %d Objekt(e)",
-                r.renderMillis, r.triangleCount, scene.objects.size()));
+                r.renderMillis, r.triangleCount, scene.objects.size());
+        if (!r.warnings.isEmpty()) {
+            text += "  |  " + r.warnings.get(0);
+            if (r.warnings.size() > 1) {
+                text += " (+" + (r.warnings.size() - 1) + " weitere)";
+            }
+        }
+        statusLabel.setText(text);
+    }
+
+    /** Ein Renderdurchlauf ist mit einer Exception abgebrochen — das alte Bild bleibt stehen. */
+    private void onRenderError(Throwable ex) {
+        String reason = ex.getMessage() != null ? ex.getMessage() : ex.getClass().getSimpleName();
+        statusLabel.setText("Render fehlgeschlagen: " + reason + " (Details auf der Konsole)");
     }
 
     // ---------------------------------------------------------------- Toolbar
@@ -277,6 +291,9 @@ public final class RayPhongEditor {
                 RayPhongScene.ObjectSlot slot = scene.selected();
                 if (slot != null) {
                     slot.objPath = f.getAbsolutePath();
+                    // Ausdrückliches Laden liest die Datei immer neu — auch wenn derselbe Pfad
+                    // zuvor fehlgeschlagen ist und inzwischen repariert wurde.
+                    RayPhongRenderer.invalidateObj(slot.objPath);
                     viewport.markDirty();
                 }
             }
